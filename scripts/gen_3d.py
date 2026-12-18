@@ -98,9 +98,9 @@ x += [box(0, 0, 2.5, 8.5, 7.6, 0.8, GREENPCB),
 write("AE-XC9306-5V0", x)
 
 # PL9823-F5: 5 mm full-colour LED, flange 5.8 mm, 8.7 mm tall (dome approximated by steps), milky white body.
-# Legs at the staggered holes (KiCad 3D y = footprint -y).
+# Legs straight down into the one row of holes (rev.L6).
 MILK = (0.93, 0.93, 0.9)
 x = [cylinder(0, 0, 0, 2.9, 1.0, MILK), cylinder(0, 0, 1.0, 2.5, 5.2, MILK), cylinder(0, 0, 6.2, 2.25, 1.0, MILK),
      cylinder(0, 0, 7.2, 1.8, 0.8, MILK), cylinder(0, 0, 8.0, 1.1, 0.7, MILK)]
-x += [box(px, -py, -3.0, 0.5, 0.5, 3.0, GOLD) for px, py in ((-1.905, -0.9), (-0.635, 0.9), (0.635, -0.9), (1.905, 0.9))]
+x += [box(px, 0, -3.0, 0.5, 0.5, 3.0, GOLD) for px in (-1.905, -0.635, 0.635, 1.905)]
 write("LED_PL9823_5mm", x)

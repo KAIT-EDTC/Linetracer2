@@ -17,14 +17,15 @@ Robot robot;
 LineFollower follower(robot);
 
 // 速さレベル -> (基本の速さ %, Kp, Kd)   100 % = モーターに 1.6 V（rev.L5。前は 3.0 V。Kp・Kd は 1.875 ばい）
+// rev.L6: センサーの 間が 12 → 20 mm に なったので、Kp・Kd を さらに 20/12 ばい（線から 1 mm ずれたときの 曲がり方は 同じ）
 // （コースに あわせて 調整する: まず Kp、つぎに Kd）
 struct Level {
   float base, kp, kd;
 };
 const Level LEVELS[] = {
-    {55, 0.047, 0.66},  // 1: ゆっくり（0.9 V）
-    {70, 0.060, 0.94},  // 2: ふつう（1.1 V）
-    {85, 0.075, 1.22},  // 3: はやい（1.4 V）
+    {55, 0.078, 1.10},  // 1: ゆっくり（0.9 V）
+    {70, 0.100, 1.57},  // 2: ふつう（1.1 V）
+    {85, 0.125, 2.03},  // 3: はやい（1.4 V）
 };
 const int N_LEVELS = sizeof(LEVELS) / sizeof(LEVELS[0]);
 int level = 1;

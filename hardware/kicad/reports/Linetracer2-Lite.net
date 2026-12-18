@@ -2,17 +2,17 @@
 	(version "E")
 	(design
 		(source "/home/aonuma/Desktop/EDTC/Linetracer2/hardware/kicad/Linetracer2-Lite.kicad_sch")
-		(date "2026-11-19T19:42:55")
+		(date "2026-12-04T19:46:22")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
 			(name "/")
 			(tstamps "/")
 			(title_block
-				(title "Linetracer2 Lite rev.L5 - XIAO ESP32C6 kids line tracer")
+				(title "Linetracer2 Lite rev.L6 - XIAO ESP32C6 kids line tracer")
 				(company "EDTC")
-				(rev "L5")
-				(date "2026-11-19")
+				(rev "L6")
+				(date "2026-12-04")
 				(source "Linetracer2-Lite.kicad_sch")
 				(comment
 					(number "1")

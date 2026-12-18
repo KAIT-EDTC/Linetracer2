@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate hardware/kicad/Linetracer2-Lite.kicad_sch (Lite board rev.L5, single A3 sheet).
+"""Generate hardware/kicad/Linetracer2-Lite.kicad_sch (Lite board rev.L6, single A3 sheet).
 
     cd scripts && python3 gen_schematic_lite.py
 
@@ -25,6 +25,8 @@ rev.L5 (circuit review 2026-11-19):
     short gaps of the battery springs (a bump, a shake) - about 3 ms.  (VSYS itself still has no bulk capacitor.)
   * the firmware limits the motors to 1.6 V average (MAX_MOTOR_VOLT): a wheel held by hand then draws at most
     about 1.8 A, inside the TC78H653FTG's 2.0 A (small mode, absolute maximum), and the cells sag half as much.
+rev.L6 (2026-12-04, board only, the circuit is unchanged): sensors 20 mm apart (12 mm lost the line in curves),
+  the full-colour LEDs' holes in one row (no leg bending).
 """
 import os
 import sys
@@ -38,7 +40,7 @@ C_FP = "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 CP_FP = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 RGB_FP = "Linetracer2:LED_PL9823_5mm"
 
-s = Sch("Linetracer2 Lite rev.L5 - XIAO ESP32C6 kids line tracer")
+s = Sch("Linetracer2 Lite rev.L6 - XIAO ESP32C6 kids line tracer")
 
 # Akizuki (akizukidenshi.com) 通販コード for parts that are placed many times (checked 2026-10-05)
 AKIZUKI = {
@@ -63,7 +65,7 @@ def _place_with_code(lib_id, ref, value, *args, **kw):
 s.place = _place_with_code
 
 # ----------------------------------------------------------------- headings
-s.text("Linetracer2 Lite rev.L5  :  XIAO ESP32C6 on pin headers, 3 x LBR-127HLD, 1 button, 1 buzzer, 6 RGB LEDs, 5 V buck-boost", 20.32, 17.78, 3, True)
+s.text("Linetracer2 Lite rev.L6  :  XIAO ESP32C6 on pin headers, 3 x LBR-127HLD, 1 button, 1 buzzer, 6 RGB LEDs, 5 V buck-boost", 20.32, 17.78, 3, True)
 s.text("Power: AA x3 (alkaline 4.5V / NiMH 3.6V) -> VBAT (motors) ; VBAT -> D1 -> C2 + buck-boost 5.0 V -> D8 -> VSYS -> XIAO 5V pin. "
        "The XIAO does not reset when the motors pull the cells down. Never use 4 cells (the module takes 5.5 V max).", 20.32, 24.13, 1.5)
 
@@ -314,7 +316,7 @@ s.text("START is held.", 327.66, 187.96, 1.27)
 
 # ================================================================= SENSOR block
 s.rect(17.78, 195.58, 297.18, 281.94)
-s.text("5. LINE SENSORS  3 x LBR-127HLD (mount on the BOTTOM side, lens to the floor), 12 mm apart",
+s.text("5. LINE SENSORS  3 x LBR-127HLD (mount on the BOTTOM side, lens to the floor), 20 mm apart",
        20.32, 200.66, 2, True)
 s.text("IR LED: (3.3V - 1.2V - 0.1V) / 100 ohm = about 20 mA each.  Q1 switches all LEDs (ambient light cancel).  "
        "Photo transistor: 10k pull-up -> white = low voltage, black = high voltage", 20.32, 205.74, 1.27)
@@ -387,7 +389,7 @@ s.text("IR (LED_K): about 0.1 V while the IR LEDs are on (robot.sensors.leds(Tru
 s.text("about 2 V when off.", 302.26, 240.03, 1.27)
 
 out = os.path.join(KDIR, PROJ + ".kicad_sch")
-s.save(out, date="2026-11-19", rev="L5",
+s.save(out, date="2026-12-04", rev="L6",
        comments=("All parts through-hole. XIAO on two 1x7 pin headers",
                  "XIAO ESP32C6 + AE-TC78H653FTG + AE-XC9306-5V0 (5 V) + 3 x LBR-127HLD",
                  "Design notes: README.md"))

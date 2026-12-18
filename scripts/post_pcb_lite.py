@@ -221,17 +221,17 @@ def silk(b):
         fp.Reference().SetVisible(False)
         fp.Value().SetVisible(False)
     for i, x in enumerate(LL.SENSOR_X):
-        text(b, "S%d" % (i + 1), x - 6.0, LL.SENSOR_Y, 0.9, layer=BL)    # in the gap beside the sensor body
+        text(b, "S%d" % (i + 1), x + 6.0, LL.SENSOR_Y, 0.9, layer=BL)   # in the gap on the +x side (all three alike)
     hide_fp_texts(FPS["U2"], ("TC78H653", "VM", "GND"))   # (the footprint's VM / GND sit on C4: drawn below instead)
     for ref in ("D1", "D8", "D9"):
         hide_fp_texts(FPS[ref], ("K",))
 
     # ---- front edge ----------------------------------------------------------------------------------------
-    text(b, "▲まえ", 44.0, 3.4, 1.4, jp=True)
+    text(b, "▲まえ", 61.5, 3.4, 1.4, jp=True)                 # (rev.L6: Q1 stands at x 38 .. 43)
     num(b, 16, 56.0, 2.0)                                   # the sensors go on the BACK
     text(b, "うら", 56.0, 4.6, 1.3, jp=True)
-    for i, x in enumerate(LL.SENSOR_X):
-        text(b, "S%d" % (i + 1), x, 6.7, 0.8)
+    for i, x in enumerate(LL.SENSOR_X):   # S1 / S3: between the LED-anode line and the collector line (rev.L6)
+        text(b, "S%d" % (i + 1), x + (1.0, 0, -1.0)[i], 6.7, 0.8)
 
     # ---- resistors: colour of the 3rd band on the body; the key in the front-right corner -----------------------
     for ref in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R9", "R10", "R11"):
@@ -249,7 +249,7 @@ def silk(b):
     num(b, 4, LL.PLACE["D8"][0], 39.3)
     num(b, 5, LL.PLACE["D9"][0], 14.3, r=0.95, size=1.1)   # 1N4148 (inside its narrow outline)
     num(b, 6, 50.0, 58.6)                                   # 0.1uF x2 (on the motor tracks)
-    num(b, 7, 33.0, 2.6)                                    # transistor
+    num(b, 7, 41.2, 7.7, r=0.95, size=1.1)                  # transistor (rev.L6: right behind it, between S1 and S2)
     sp = [p.GetPosition() for p in FPS["SW1"].Pads()]
     cx = sum(pcbnew.ToMM(q.x) for q in sp) / len(sp) - G.OX     # centre of the 4 legs
     cy = sum(pcbnew.ToMM(q.y) for q in sp) / len(sp) - G.OY
@@ -298,12 +298,12 @@ def silk(b):
     text(b, "I", ux3 - 2.0, uy3 - 2.54, 0.9, bold=True)
     text(b, "O", ux3 - 2.0, uy3 + 2.54, 0.9, bold=True)
     text(b, "Linetracer2", 73.6, 44.6, 1.3, bold=True)       # (the right rear is free since rev.L4)
-    text(b, "Lite rev.L5", 73.6, 47.0, 1.0)
+    text(b, "Lite rev.L6", 73.6, 47.0, 1.0)
 
     # ---- test pads (for the teacher's multimeter; meaning and voltages in the manual) ---------------------
     for ref, label, dx, dy in (("TP1", "GND", 3.3, 0), ("TP2", "3V3", -3.0, 0), ("TP3", "VSYS", -0.6, 1.9),
                                ("TP4", "S1", 0, -1.7), ("TP5", "S2", 0, -1.7), ("TP6", "S3", 0, -1.7),
-                               ("TP7", "IR", 1.6, 0)):
+                               ("TP7", "IR", -1.3, -1.4)):
         tx, ty = LL.TEST_PADS[ref]
         text(b, label, tx + dx, ty + dy, 0.9)
 
@@ -317,7 +317,7 @@ def silk(b):
     text(b, "センサー", 50.0, 21.0, 1.6, layer=BL, jp=True)
     text(b, "キャスター", 50.0, 17.6, 1.2, layer=BL, jp=True)
     text(b, "Linetracer2 Lite", 50.0, 74.0, 3.0, layer=BL, bold=True)
-    text(b, "rev.L5  2026-11  EDTC", 50.0, 78.6, 1.2, layer=BL)
+    text(b, "rev.L6  2026-12  EDTC", 50.0, 78.6, 1.2, layer=BL)
     text(b, "XIAO ESP32C6 + TC78H653FTG + XC9306 + FA-130 x2", 50.0, 81.4, 1.0, layer=BL)
     text(b, "こどもむけ ライントレーサー", 50.0, 85.4, 2.2, layer=BL, jp=True)
 

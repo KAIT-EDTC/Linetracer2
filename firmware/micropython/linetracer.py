@@ -32,7 +32,7 @@ PIN_RGB = 16               # D6 (TX)  data of the 6 full-colour LEDs (the boot l
 PIN_LED_XIAO = 15          # yellow user LED on the XIAO itself (0 = on)
 ADC_SENS = (2, 1, 0)       # S1 (left), S2 (centre), S3 (right)  -> D2, D1, D0 (the XIAO's only ADC pins)
 
-SENSOR_PITCH_MM = 12
+SENSOR_PITCH_MM = 20       # rev.L6 (rev.L2-L5: 12)
 
 # ----------------------------------------------------------------- settings
 MAX_MOTOR_VOLT = 1.6      # 100 % = this average voltage on a motor (with BATTERY_VOLT).  Not 3.0 V (the motor's

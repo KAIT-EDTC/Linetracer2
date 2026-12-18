@@ -26,13 +26,14 @@ robot = Robot()
 m, s = robot.motors, robot.sensors
 
 # speed level -> (base speed %, Kp, Kd)   100 % = MAX_MOTOR_VOLT = 1.6 V on the motors (rev.L5; was 3.0 V)
-# Position is -1000 .. +1000 (3 sensors, 12 mm apart), so Kp is larger than on the 6-sensor board.
-# (starting values - tune them on your course: Kp first, then Kd.  Kp / Kd are the rev.L4 values x 1.875, so the
-#  steering is as strong in volts as before; level 1 is as fast as before, levels 2 and 3 a little slower)
+# Position is -1000 .. +1000 (3 sensors, 20 mm apart since rev.L6), so Kp is larger than on the 6-sensor board.
+# (starting values - tune them on your course: Kp first, then Kd.  Kp / Kd are the rev.L4 values x 1.875 (1.6 V
+#  motors) x 20/12 (rev.L6: 1000 now means 20 mm, not 12 mm), so the steering per mm off the line is as strong as
+#  before; level 1 is as fast as before, levels 2 and 3 a little slower)
 LEVELS = {
-    1: (55, 0.047, 0.66),     # slow    (0.9 V)
-    2: (70, 0.060, 0.94),     # medium  (1.1 V)
-    3: (85, 0.075, 1.22),     # fast    (1.4 V)
+    1: (55, 0.078, 1.10),     # slow    (0.9 V)
+    2: (70, 0.100, 1.57),     # medium  (1.1 V)
+    3: (85, 0.125, 2.03),     # fast    (1.4 V)
 }
 level = 1
 

@@ -527,18 +527,20 @@ def fp_xiao_header():
 
 def fp_pl9823():
     """PL9823-F5 (5 mm full-colour LED with controller).  Its legs come out in one row, 1.27 mm apart:
-    DIN, VDD, GND (the longest leg), DO.  The holes are staggered (+-0.9 mm) so that children can solder them
-    without bridges (the legs only need a small bend).  Origin = LED centre.  All pads round (1.4 mm) so that the
-    outline (r 3.05) fits the 5.8 mm flange and the LEDs can sit close to the board edge.
+    DIN, VDD, GND (the longest leg), DO.  rev.L6: the holes are in ONE row too, so the legs go straight in
+    (rev.L3-L5 staggered them +-0.9 mm, which needed every other leg bent).  Oval pads 1.0 x 1.8 mm across the
+    row (drill 0.7 mm for the 0.5 mm legs) leave 0.27 mm of copper gap between neighbours, the same as KiCad's
+    1.27 mm pin headers -- small, so VDD / GND bridges are checked with a tester after soldering (assembly manual).
+    Origin = LED centre; the outline (r 3.05) fits the 5.8 mm flange.
     The dot INSIDE the outline, right beside the GND hole, marks the LONGEST leg (a PL9823 put in the wrong way
     round gets VDD and GND swapped)."""
     f = FP("LED_PL9823_5mm",
-           "PL9823-F5 5 mm addressable RGB LED (DIN VDD GND DO, 1.27 mm), staggered holes, dot = GND (longest leg)",
+           "PL9823-F5 5 mm addressable RGB LED (DIN VDD GND DO, 1.27 mm), one row of holes, dot = GND (longest leg)",
            "LED RGB PL9823 NeoPixel WS2812 5mm")
-    for num, x, y in (("4", -1.905, -0.9), ("3", -0.635, 0.9), ("1", 0.635, -0.9), ("2", 1.905, 0.9)):
-        f.pad(num, x, y, "circle", 1.4, 1.4, 0.9)
+    for num, x in (("4", -1.905), ("3", -0.635), ("1", 0.635), ("2", 1.905)):
+        f.pad(num, x, 0, "oval", 1.0, 1.8, 0.7)
     f.circle(0, 0, 3.05)                             # flange (5.8 mm)
-    f.circle(0.635, -2.3, 0.3, w=0.1, fill=True)     # beside the GND hole = longest leg
+    f.circle(0.635, -1.75, 0.3, w=0.1, fill=True)    # beside the GND hole = longest leg
     f.circle(0, 0, 2.9, layer="F.Fab", w=0.1)
     f.text("DIN", -1.905, -2.1, layer="F.Fab", size=0.5, thick=0.08)
     f.circle(0, 0, 3.2, layer="F.CrtYd", w=0.05)

@@ -5,9 +5,9 @@
 	(uuid "19cc55c1-5979-571f-b65c-7638f0532cc3")
 	(paper "A3")
 	(title_block
-		(title "Linetracer2 Lite rev.L5 - XIAO ESP32C6 kids line tracer")
-		(date "2026-11-19")
-		(rev "L5")
+		(title "Linetracer2 Lite rev.L6 - XIAO ESP32C6 kids line tracer")
+		(date "2026-12-04")
+		(rev "L6")
 		(company "EDTC")
 		(comment 1 "All parts through-hole. XIAO on two 1x7 pin headers")
 		(comment 2 "XIAO ESP32C6 + AE-TC78H653FTG + AE-XC9306-5V0 (5 V) + 3 x LBR-127HLD")
@@ -4130,7 +4130,7 @@
 		)
 		(uuid "7107dda4-7ae7-5a16-9168-3398594c9b0c")
 	)
-	(text "5. LINE SENSORS  3 x LBR-127HLD (mount on the BOTTOM side, lens to the floor), 12 mm apart"
+	(text "5. LINE SENSORS  3 x LBR-127HLD (mount on the BOTTOM side, lens to the floor), 17 mm apart"
 		(exclude_from_sim no)
 		(at 20.32 200.66 0)
 		(effects
@@ -4286,7 +4286,7 @@
 		)
 		(uuid "d8244c5e-1693-51af-baea-70916fba6cb6")
 	)
-	(text "Linetracer2 Lite rev.L5  :  XIAO ESP32C6 on pin headers, 3 x LBR-127HLD, 1 button, 1 buzzer, 6 RGB LEDs, 5 V buck-boost"
+	(text "Linetracer2 Lite rev.L6  :  XIAO ESP32C6 on pin headers, 3 x LBR-127HLD, 1 button, 1 buzzer, 6 RGB LEDs, 5 V buck-boost"
 		(exclude_from_sim no)
 		(at 20.32 17.78 0)
 		(effects

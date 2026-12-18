@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lite board rev.L5: placement + hand-drawn routes.  Pure data (no pcbnew), shared by
+"""Lite board rev.L6: placement + hand-drawn routes.  Pure data (no pcbnew), shared by
 gen_pcb_lite.py (placement), route_lite.py (tracks into the board) and the preview tool.
 
 Board coordinates (mm): x -> right, y -> rear, (0, 0) = front-left corner of the standard board; the Lite board
@@ -21,13 +21,16 @@ The left LED column gets its supply through D9 (on the bottom cross bar), see ge
 rev.L5: the 5 V module is the small AE-XC9306-5V0 (8.5 x 7.6 mm, two rows of pins 7.62 mm apart, lying flat on its
 own headers) in the middle, with C2 (470 uF hold-up, behind D1) in front of it; the resistor key moved right, beside
 the module (it was under the big rev.L4 module).
+rev.L6: the sensors 20 mm apart (x 30 / 50 / 70; 12 mm lost the line in curves; 20 mm is the most a 19 mm line
+allows without a blind gap between two sensors).  Q1 (R7 behind it) moved to the front edge between S1 and S2, D9
+into the gap between the left LED column and R1; TP7 (IR) sits behind S2.  The full-colour LEDs' holes are in one row, so the data line runs straight down each column.
 """
 
 # ---------------------------------------------------------------- placement
 # ref: (x, y, rotation, side)
 PLACE = {}
 
-SENSOR_X = [38.0, 50.0, 62.0]
+SENSOR_X = [30.0, 50.0, 70.0]          # rev.L6: 20 mm apart (rev.L2-L5: 12 mm)
 SENSOR_Y = 4.0
 SKID_HOLE = (50.0, 11.0)
 FRAME_HOLES = [(30.0, 62.0), (30.0, 96.0), (70.0, 62.0), (70.0, 96.0)]
@@ -36,9 +39,13 @@ for _i, _x in enumerate(SENSOR_X):
     PLACE["PS%d" % (_i + 1)] = (_x, SENSOR_Y, 180, "B")    # LED (A front, K rear) left, photo transistor right
 
 # sensor resistors: one row, pad 2 (sensor side) at the front (y 8.0), pad 1 (3V3) at the rear (y 18.16).
-# The two in the middle (R2, R5) stay 6 mm away from the caster under the board.
+# The two in the middle (R2, R5) stay 6 mm away from the caster under the board.  rev.L6: the outer sensors moved
+# out 8 mm.  S1: the 100R sits 2.05 mm right of the LED anode (one 45 deg line clear of the K pad) and the 10k
+# 2.05 mm right of the collector, so the collector trunk runs straight back between the two.  S3 is the mirror
+# image (100R left of the anode, 10k left of the collector): right of its collector the XIAO's sensor lines come
+# down to the pins (x 73.6 / 76.1).
 R_FRONT, R_REAR = 8.0, 18.16
-for _ref, _x in {"R1": 32.0, "R4": 38.0, "R2": 44.0, "R5": 56.0, "R3": 62.0, "R6": 68.0}.items():
+for _ref, _x in {"R1": 30.0, "R4": 34.1, "R2": 44.0, "R5": 56.0, "R3": 65.9, "R6": 70.0}.items():
     PLACE[_ref] = (_x, R_REAR, 90, "F")
 
 # XIAO ESP32C6 on pin headers, USB-C at the right edge (rotation 270: front row D6..D0, rear row D7..5V)
@@ -69,12 +76,14 @@ PLACE["U3"] = (U3_C[0], U3_C[1], 270, "F")
 PLACE["C2"] = (43.0, 24.9, 0, "F")       # + (pad 1) at x 43.0 (on U3's I column), - at x 46.5; can centre (44.75, 24.9)
 PLACE["D1"] = (36.5, 26.0, 270, "F")     # K front (VIN_BB, to C2 +), A rear (VBAT lane)
 PLACE["D8"] = (39.55, 44.12, 90, "F")     # K rear (VSYS lane), A front (U3's O)
-# left LED column supply: D9 (1N4148) on the bottom cross bar, between R7 and R1 (A front = VSYS, K rear = VLED_L)
-PLACE["D9"] = (28.8, 18.12, 90, "F")
+# left LED column supply: D9 (1N4148) between the left LED column and R1 (A front = VSYS, K rear = VLED_L)
+PLACE["D9"] = (26.3, 18.12, 90, "F")
 
-# IR LED switch, front left (turned 180 deg: base on the left, straight in front of R7)
-PLACE["Q1"] = (30.66, 3.2, 180, "F")
-PLACE["R7"] = (25.58, R_REAR, 90, "F")   # pad 2 straight behind Q1's base
+# IR LED switch, at the front edge between S1 and S2 (rev.L6: the outer sensors took the room at the sides), legs
+# left to right B C E, flat face to the front.  R7 (base) straight behind the base, one row further back than the
+# other resistors so that its courtyard clears Q1's; its rear pad is the end of the SENS_LED_EN bus line.
+PLACE["Q1"] = (43.08, 3.0, 180, "F")     # holes clear both sensor courtyards (S1 .. 34.6, S2 43.9 ..)
+PLACE["R7"] = (38.0, 19.85, 90, "F")     # pad 1 (rear) y 19.85, pad 2 (front) y 9.69, straight behind Q1's base
 
 # user interface, left: one row of resistors (pad 1 at the front, on the bus), the parts right behind them.
 # D4 drives both the buzzer (through R9) and the button (through R10).
@@ -98,9 +107,9 @@ for _ref, _y in zip(("D5", "D6", "D7"), LED_Y[::-1]):
     PLACE[_ref] = (LED_R, _y, 270, "F")
 
 # test pads (SMD, top) for a multimeter: GND beside the button, 3V3 in the middle, the sensors on their bus lines,
-# VSYS beside the XIAO's 5V pin, IR (= IR LED cathodes) at Q1.  (VBAT: D1's anode pad, labelled.)
+# VSYS beside the XIAO's 5V pin, IR (= IR LED cathodes) right behind S2.  (VBAT: D1's anode pad, labelled.)
 TEST_PADS = {"TP1": (20.6, 48.6), "TP2": (50.0, R_REAR), "TP3": (81.0, 41.5),
-             "TP4": (47.2, 16.6), "TP5": (59.0, 15.3), "TP6": (71.0, 14.0), "TP7": (28.79, 7.8)}
+             "TP4": (47.2, 16.6), "TP5": (59.0, 15.3), "TP6": (74.0, 14.0), "TP7": (46.9, 6.9)}
 for _ref, (_x, _y) in TEST_PADS.items():
     PLACE[_ref] = (_x, _y, 0, "F")
 
@@ -156,10 +165,10 @@ for i, (r100, r10k) in enumerate((("R1", "R4"), ("R2", "R5"), ("R3", "R6"))):
     xr = PLACE[r100][0]
     route("A%d" % (i + 1), "F", W_LED, P(ps, "1"), DX(xr), P(r100, "2"))
 
-# collector trunks: x = 40.05 (S1), 53.5 (S2: clears the caster pin), 64.05 (S3); levels 16.6 / 15.3 / 14.0
-SENS = (("SENS1", "PS1", "R4", "3", 40.05, 16.6, 73.59),
+# collector trunks: x = 32.05 (S1), 53.5 (S2: clears the caster pin), 72.05 (S3); levels 16.6 / 15.3 / 14.0
+SENS = (("SENS1", "PS1", "R4", "3", 32.05, 16.6, 73.59),
         ("SENS2", "PS2", "R5", "2", 53.5, 15.3, 76.13),
-        ("SENS3", "PS3", "R6", "1", 64.05, 14.0, 78.67))
+        ("SENS3", "PS3", "R6", "1", 72.05, 14.0, 78.67))
 SENS_TP = {"SENS1": "TP4", "SENS2": "TP5", "SENS3": "TP6"}
 for net, ps, r10k, upin, xt, lvl, xu in SENS:
     tp = SENS_TP[net]
@@ -179,9 +188,9 @@ route("+3V3", "F", W_3V3, P("TP2", "1"), P("R6", "1"))
 route("+3V3", "F", W_SIG + 0.05, P("R6", "1"), X(72.32), Y(37.35), P("U1", "12"))   # 0.3: between two XIAO pins
 
 # IR LED enable / button+buzzer / RGB data: a 3-line bus between the resistors and the XIAO, 1.0 mm pitch
-route("SENS_LED_EN", "F", W_SIG, P("U1", "4"), Y(19.6), X(25.58), P("R7", "1"))
-route("SW1", "F", W_SIG, P("U1", "5"), Y(20.6), X(25.58), P("R10", "1"))
-route("SW1", "F", W_SIG, (32.5, 20.6), P("R9", "1"))
+route("SENS_LED_EN", "F", W_SIG, P("U1", "4"), Y(19.85), P("R7", "1"))
+route("SW1", "F", W_SIG, P("U1", "5"), Y(21.1), X(25.58), P("R10", "1"))
+route("SW1", "F", W_SIG, (32.5, 21.1), P("R9", "1"))
 route("BTN", "F", W_SIG, P("R10", "2"), (25.58, 37.4))
 route("BTN", "F", W_SIG, P("SW1", "1"), X(25.58))      # the button's two pin-1 legs
 route("Q1-B", "F", W_SIG, P("R7", "2"), P("Q1", "3"))
@@ -191,26 +200,27 @@ route("BZ1+", "F", W_SIG, P("R9", "2"), P("BZ1", "1"))
 # R11's rear pad on the top 45 deg to the left and straight forward to the left rear LED, then on the top along each
 # column (a step and a 45 deg jog between neighbours) and along the front edge from the left to the right
 route("RGB_DIN", "B", W_SIG, P("U1", "7"), Y(21.8), X(22.0), P("R11", "1"))
-route("D2-DIN", "F", W_SIG, P("R11", "2"), DX(LED_L - 0.9, -1), P("D2", "4"))
-route("D2-DO", "F", W_SIG, P("D2", "2"), Y(15.305), DX(LED_L - 0.9, -1), P("D3", "4"))
-route("D3-DO", "F", W_SIG, P("D3", "2"), Y(8.305), DX(LED_L - 0.9, -1), P("D4", "4"))
-route("D4-DO", "F", W_SIG, P("D4", "2"), Y(1.0), X(LED_R + 0.9), P("D5", "4"))
-route("D5-DO", "F", W_SIG, P("D5", "2"), Y(7.895), DX(LED_R + 0.9), P("D6", "4"))
-route("D6-DO", "F", W_SIG, P("D6", "2"), Y(14.895), DX(LED_R + 0.9), P("D7", "4"))
+route("D2-DIN", "F", W_SIG, P("R11", "2"), DX(LED_L, -1), P("D2", "4"))
+# rev.L6: the LEDs' holes are in one row (along each column), so DO -> next DIN is one straight line
+route("D2-DO", "F", W_SIG, P("D2", "2"), P("D3", "4"))
+route("D3-DO", "F", W_SIG, P("D3", "2"), P("D4", "4"))
+route("D4-DO", "F", W_SIG, P("D4", "2"), Y(1.0), X(LED_R), P("D5", "4"))
+route("D5-DO", "F", W_SIG, P("D5", "2"), P("D6", "4"))
+route("D6-DO", "F", W_SIG, P("D6", "2"), P("D7", "4"))
 # supply (VSYS, up to 0.36 A) on the bottom: from the XIAO's 5V pin past its right end to a bar inside the right
 # column, across the front half at y 14.5 (behind the caster pin) to D9 between R7 and R1; from D9's cathode
 # (VLED_L, 0.7 V lower: the first LED then reads the XIAO's 3.3 V data) to a bar inside the left column; short stubs
 LB, RB = LED_L + 2.1, LED_R - 2.1                     # the two bars (0.3 mm off the VDD / DO pads)
 route("VSYS", "B", W_LEDV, P("U1", "14"), X(81.6), Y(22.0), X(RB), Y(LED_Y[2] - 0.635), P("D5", "3"), c=0.5)
-route("VSYS", "B", W_LEDV, (RB, 14.5), X(32.8), DX(28.8, -1), P("D9", "2"))
-route("VLED_L", "B", W_LEDV, P("D9", "1"), DX(25.4, -1), X(LB), Y(LED_Y[0] + 0.635), P("D2", "3"), c=0)  # (LB, ..) T
-route("VLED_L", "B", W_LEDV, (LB, 14.72), Y(LED_Y[2] + 0.635), P("D4", "3"))
+route("VSYS", "B", W_LEDV, (RB, 14.5), X(30.3), DX(26.3, -1), P("D9", "2"))
+route("VLED_L", "B", W_LEDV, P("D9", "1"), X(LB), Y(LED_Y[0] + 0.635), P("D2", "3"), c=0)  # (LB, 18.12) T
+route("VLED_L", "B", W_LEDV, (LB, 18.12), Y(LED_Y[2] + 0.635), P("D4", "3"))
 route("VLED_L", "B", W_LEDV, (LB, LED_Y[1] + 0.635), P("D3", "3"))
 route("VSYS", "B", W_LEDV, (RB, LED_Y[1] - 0.635), P("D6", "3"))
 route("VSYS", "B", W_LEDV, (RB, LED_Y[0] - 0.635), P("D7", "3"))
 # test pads on short stubs
 route("VSYS", "F", W_SIG + 0.15, P("TP3", "1"), X(78.67))
-route("LED_K", "F", W_SIG + 0.15, P("Q1", "2"), Y(7.13), DX(28.79), P("TP7", "1"))
+route("LED_K", "F", W_SIG + 0.15, P("PS2", "2"), DX(46.9), P("TP7", "1"))
 
 # motor inputs: a 4-line bus from the XIAO's rear row to the driver, 1.27 mm between the levels.
 # IN2 comes from the front row under the XIAO (it sits 2.5 mm up on its headers) and leaves between D7 and D8.
@@ -240,9 +250,9 @@ route("VIN_BB", "F", W_VSYS, P("C2", "1"), P("U3", "1"))                        
 route("VOUT_BB", "F", W_BB, P("U3", "3"), P("D8", "2"))                               # U3 O -> D8 A (level)
 route("VSYS", "F", W_BB, P("D8", "1"), DX(38.75, 1), Y(48.5), DX(39.55, 1), X(78.67), P("U1", "14"))
 
-# IR LED cathodes: a bus on the bottom right behind the sensors, to Q1's collector
-route("LED_K", "B", W_3V3, P("Q1", "2"), Y(6.6), X(59.95), P("PS3", "2"))
-route("LED_K", "B", W_3V3, (35.95, 6.6), P("PS1", "2"))
+# IR LED cathodes: a bus on the bottom right behind the sensors, Q1's collector on a short stub
+route("LED_K", "B", W_3V3, P("PS1", "2"), Y(6.6), X(67.95), P("PS3", "2"))
+route("LED_K", "B", W_3V3, (40.54, 6.6), P("Q1", "2"))
 route("LED_K", "B", W_3V3, (47.95, 6.6), P("PS2", "2"))
 
 
