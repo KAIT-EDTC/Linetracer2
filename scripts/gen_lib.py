@@ -306,12 +306,14 @@ class FP:
         self.items.append('(fp_text user "%s" (at %s %s %s) (layer "%s") (uuid "%s") (effects (font (size %s %s) (thickness %s))%s))'
                           % (s, x, y, rot, layer, self._u(), size, size, thick, j))
 
-    def pad(self, num, x, y, shape, sx, sy, drill, kind="thru_hole", offset=None):
+    def pad(self, num, x, y, shape, sx, sy, drill, kind="thru_hole", offset=None, clearance=None):
         if kind == "np_thru_hole":
             self.items.append('(pad "" np_thru_hole circle (at %s %s) (size %s %s) (drill %s) (layers "*.Cu" "*.Mask") (uuid "%s"))'
                               % (x, y, sx, sy, drill, self._u()))
             return
         extra = " (roundrect_rratio 0.25)" if shape == "roundrect" else ""
+        if clearance is not None:       # pad's own clearance: replaces its netclass clearance (pad <-> pad)
+            extra += " (clearance %s)" % clearance
         # offset: the pad shape is shifted from the hole (hole stays at x, y)
         dr = "(drill %s (offset %s %s))" % (drill, offset[0], offset[1]) if offset else "(drill %s)" % drill
         self.items.append('(pad "%s" thru_hole %s (at %s %s) (size %s %s) %s (layers "*.Cu" "*.Mask")%s (uuid "%s"))'
@@ -529,8 +531,12 @@ def fp_pl9823():
     """PL9823-F5 (5 mm full-colour LED with controller).  Its legs come out in one row, 1.27 mm apart:
     DIN, VDD, GND (the longest leg), DO.  rev.L6: the holes are in ONE row too, so the legs go straight in
     (rev.L3-L5 staggered them +-0.9 mm, which needed every other leg bent).  Oval pads 1.0 x 1.8 mm across the
-    row (drill 0.7 mm for the 0.5 mm legs) leave 0.27 mm of copper gap between neighbours, the same as KiCad's
-    1.27 mm pin headers -- small, so VDD / GND bridges are checked with a tester after soldering (assembly manual).
+    row, drill 0.8 mm: 5 mm LED legs are usually 0.5 mm square (0.71 mm across the corners, and plated holes can
+    come out ~0.08 mm small), so 0.7 mm was too tight (2026-12-18).  Pads 1.07 x 1.8 mm like KiCad's
+    LED_D5.0mm-4_RGB (which drills 0.9): 0.135 mm of copper beside the hole (board minimum 0.13) and 0.20 mm of
+    copper gap between neighbours.  VDD is VSYS (Power class, 0.25 mm), so these pads carry their own clearance
+    of 0.2 mm (1.27 mm pitch cannot hold a 0.8 hole, 0.13 rings and a 0.25 gap at once).  The gap is small, so
+    VDD / GND bridges are checked with a tester after soldering (assembly manual).
     Origin = LED centre; the outline (r 3.05) fits the 5.8 mm flange.
     The dot INSIDE the outline, right beside the GND hole, marks the LONGEST leg (a PL9823 put in the wrong way
     round gets VDD and GND swapped)."""
@@ -538,7 +544,7 @@ def fp_pl9823():
            "PL9823-F5 5 mm addressable RGB LED (DIN VDD GND DO, 1.27 mm), one row of holes, dot = GND (longest leg)",
            "LED RGB PL9823 NeoPixel WS2812 5mm")
     for num, x in (("4", -1.905), ("3", -0.635), ("1", 0.635), ("2", 1.905)):
-        f.pad(num, x, 0, "oval", 1.0, 1.8, 0.7)
+        f.pad(num, x, 0, "oval", 1.07, 1.8, 0.8, clearance=0.2)
     f.circle(0, 0, 3.05)                             # flange (5.8 mm)
     f.circle(0.635, -1.75, 0.3, w=0.1, fill=True)    # beside the GND hole = longest leg
     f.circle(0, 0, 2.9, layer="F.Fab", w=0.1)
